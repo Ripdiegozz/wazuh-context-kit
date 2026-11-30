@@ -18,7 +18,7 @@
 
 import { describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
-import { copyFile, mkdtemp, readFile, rm, symlink } from "node:fs/promises";
+import { copyFile, mkdtemp, readdir, readFile, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -290,7 +290,11 @@ describe("wazuh-ctx matrix fatal paths exit 2", () => {
   test("a missing sources.yml is fatal", async () => {
     const cwd = await mkdtemp(join(tmpdir(), "wazuh-ctx-cli-nosources-"));
     try {
-      const result = await runCli(["matrix", "--ref", REF, "--out", join(cwd, "out")], { cwd });
+      // --data-root pins the empty dir; otherwise the package's own
+      // sources.yml is found (paths.ts) and the run starts cloning.
+      const result = await runCli(["matrix", "--ref", REF, "--out", join(cwd, "out"), "--data-root", cwd], {
+        cwd,
+      });
       expect(result.code).toBe(2);
       expect(result.stderr).toContain("sources.yml not found");
     } finally {
@@ -366,9 +370,11 @@ describe("wazuh-ctx argument handling", () => {
     // Phase 1. Pinned so it cannot quietly regress to a stub.
     const cwd = await mkdtemp(join(tmpdir(), "wazuh-ctx-cli-xcheck-"));
     try {
-      const result = await runCli(["crosscheck", "--ref", REF, "--out", join(cwd, "out")], { cwd });
+      const result = await runCli(["crosscheck", "--ref", REF, "--out", join(cwd, "out"), "--data-root", cwd], {
+        cwd,
+      });
       expect(result.stderr).not.toContain("not implemented yet");
-      // No sources.yml in this cwd, so it fails on config, not on being a stub.
+      // No sources.yml in the pinned data root, so it fails on config, not on being a stub.
       expect(result.code).toBe(2);
       expect(result.stderr).toContain("sources.yml not found");
     } finally {
@@ -399,9 +405,14 @@ describe("wazuh-ctx argument handling", () => {
     // no `sources.yml` reaches `loadSources`'s own fatal message instead of
     // `notImplemented`'s, before `mcp` ever touches stdio (mirrors the
     // `crosscheck is no longer unimplemented` test above).
+    // The data root is pinned to the empty cwd: without that, a cwd lacking
+    // `sources.yml` now falls back to the installed package (paths.ts).
     const cwd = await mkdtemp(join(tmpdir(), "wazuh-ctx-cli-mcp-"));
     try {
-      const result = await runCli(["mcp", "--ref", REF, "--out", join(cwd, "out")], { cwd });
+      const result = await runCli(["mcp", "--ref", REF, "--out", join(cwd, "out")], {
+        cwd,
+        env: { ...process.env, WAZUH_CTX_DATA_ROOT: cwd },
+      });
       expect(result.stderr).not.toContain("not implemented yet");
       expect(result.code).toBe(2);
       expect(result.stderr).toContain("sources.yml not found");
@@ -424,6 +435,8 @@ describe("wazuh-ctx argument handling", () => {
           "--no-telemetry",
           "--runtime",
           "https://runtime.invalid/api",
+          "--data-root",
+          cwd,
         ],
         { cwd },
       );
@@ -437,6 +450,46 @@ describe("wazuh-ctx argument handling", () => {
       await rm(cwd, { recursive: true, force: true });
     }
   });
+
+  test("mcp run from a consumer checkout serves the dataset shipped with the package", async () => {
+    // The consumer case (paths.ts): cwd has no sources.yml and no out/, and
+    // nothing points elsewhere, so the package's own sources.yml and
+    // out/<ref>/matrix.json must be found -- and nothing written into cwd.
+    const cwd = await mkdtemp(join(tmpdir(), "wazuh-ctx-cli-mcp-consumer-"));
+    const env: Record<string, string> = { ...process.env } as Record<string, string>;
+    delete env.WAZUH_CTX_DATA_ROOT;
+    try {
+      const child = Bun.spawn([process.execPath, CLI, "mcp", "--ref", REF, "--no-telemetry"], {
+        cwd,
+        env,
+        stdin: "pipe",
+        stdout: "pipe",
+        stderr: "pipe",
+      });
+      const stdoutText = new Response(child.stdout).text();
+      // Read stderr until the server says it is serving (or the process
+      // ends), then close stdin: the transport's close is what ends a stdio
+      // MCP server normally.
+      const reader = child.stderr.getReader();
+      const decoder = new TextDecoder();
+      let stderr = "";
+      while (!stderr.includes("over stdio")) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        stderr += decoder.decode(value);
+      }
+      child.stdin.end();
+      const code = await child.exited;
+      await stdoutText;
+
+      expect(stderr).not.toContain("sources.yml not found");
+      expect(stderr).toContain(`serving ref ${REF} over stdio`);
+      expect(code).toBe(0);
+      expect(await readdir(cwd)).toEqual([]);
+    } finally {
+      await rm(cwd, { recursive: true, force: true });
+    }
+  }, 30_000);
 });
 
 describe("wazuh-ctx crosscheck --indexer (crosscheck-live-indexer)", () => {

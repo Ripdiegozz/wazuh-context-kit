@@ -80,7 +80,12 @@ function readFrontmatter(yamlText: string): { name: string; description: string 
   return { name, description };
 }
 
-export function parseSkill(text: string): ParsedSkill {
+export function parseSkill(rawText: string): ParsedSkill {
+  // The model is line-based, so a line ending is never content. git's
+  // core.autocrlf=true (the Windows default) checks SKILL.md out with CRLF,
+  // and without this the opening `---\r` failed the frontmatter check and
+  // every real `skills-diff` / `sync` run crashed on Windows.
+  const text = rawText.replaceAll("\r\n", "\n");
   const { frontmatterYaml, rest } = splitFrontmatter(text);
   const frontmatter = readFrontmatter(frontmatterYaml);
 

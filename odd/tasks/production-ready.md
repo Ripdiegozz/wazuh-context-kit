@@ -19,6 +19,7 @@ User request (L1): "arranca con todos secuencialmente dale go go govas abriendo 
 - **S8 (P2.8) FileSystem port.** `parse/` and `skills/load` read through an injected read-only filesystem interface.
 - **S9 (P2.9) Packaging.** `serve` ships and serves the built UI; test fixtures are not imported by the production CLI path; `VERSION` comes from `package.json`.
 - **S10 Consumer README.** A root `README.md` explains install, MCP setup, and commands for consumers.
+- **S11 CRLF-safe skills parsing** (found during T4, not in the original nine). `skills-diff` and `sync` crash with `parseSkill: file must start with a '---' frontmatter block` when `SKILL.md` has CRLF line endings (git `core.autocrlf=true`, the Windows default). Parsing must accept CRLF and produce the same result as LF.
 
 Constraint (CLAUDE.md): `wazuh/*` repositories stay read-only; every commit/PR goes to `Ripdiegozz/wazuh-context-kit`.
 
@@ -28,14 +29,15 @@ Constraint (CLAUDE.md): `wazuh/*` repositories stay read-only; every commit/PR g
 |---|---|---|---|---|
 | T1 | S1 | inline | done | PR #86 (merged) |
 | T2 | S2 | inline | done | PR #87 (merged) |
-| T3 | S3 | inline | done | branch `feat/dataset-schema` |
-| T4 | S4 | inline | pending | |
+| T3 | S3 | inline | done | PR #88 |
+| T4 | S4 | delegated (context backstop) | done | branch `feat/app-layer` |
 | T5 | S5 | inline | pending | |
 | T6 | S6 | inline | pending | |
 | T7 | S7 | inline | pending | |
 | T8 | S8 | inline | pending | |
 | T9 | S9 | inline | pending | |
 | T10 | S10 | inline | pending | |
+| T11 | S11 | inline | pending | |
 
 Route evidence: every task edits `src/cli.ts` and depends on the previous one, so no unit is independent; no Writer trigger reason holds.
 
@@ -53,4 +55,7 @@ Route evidence: every task edits `src/cli.ts` and depends on the previous one, s
 - L10 T2: RDD `high` (process_boundary, shell_source ci.yml); user chose "Omitir esta vez" — declined. Risk item 5 (CI) verified by PR #87's own CI run (new Node smoke step green on ubuntu/Node 22). Merged.
 - L11 T3: `schemaVersion: 1` added at the top of `matrix.json`, inside the hashed payload. `src/matrix/schema.ts` holds the zod contract + `validateMatrixVersion`/`validateMatrixJson`; loader order parse → version → hash → shape; new refusals `malformed`, `schema-incompatible`. Committed `out/5.0.0` migrated by a pure re-seal (no re-fetch): diff = the new key + the hash line in MATRIX.md. Pinned hashes moved; proven by stripping `schemaVersion` → old values (`ad5645…`, `4009de…`) reproduce exactly.
 - L12 T3 evidence: RED 4 new dataset tests fail on base loader; GREEN `bun test` 551 pass · 4 skip · 1 fail (openssl). Typecheck clean. Node smoke OK on the migrated dataset.
+- L13 T3: RDD `medium` after escalation item 1; user chose "Omitir esta vez" — declined. Independent verifier (item 1): 6/6 PASS, no blockers; confirmed base crashed with a stack trace on a non-JSON dataset, candidate exits 2 with one line. Advisory kept for T5: `serve` `getMatrix` answers 404 for every refusal. PR #88 opened with auto-merge.
+- L14 T4 delegated to one bounded writer (context backstop, ~150k advisory). Result: `cli.ts` 1108 → 280 lines; `src/app/` (errors, context, roots, repos, matrix, crosscheck, skills, sync) and `src/cli/` (options, summary, servers); `sync` passes `--frozen-time`. Differential vs base: 19 cases, stdout/stderr/exit identical. `bun test` 560 pass · 4 skip · 1 fail (openssl); typecheck clean; smoke OK. Parent spot check: CLI + app suites 37 pass / 1 known fail; diff within allowed surfaces.
+- L15 T4 writer findings: (a) real `skills-diff`/`sync` crash on CRLF `SKILL.md` on base and candidate alike → new S11/T11; (b) the local cached clone `.cache/wazuh-dashboard@5.0.0` shows deleted `__snapshots__/*.snap` (Windows long paths at checkout); local cache only, nothing upstream.
 - Known environmental failure (all tasks): `src/cli.test.ts` › `crosscheck --indexer (crosscheck-live-indexer)` › `--format json with --indexer: stdout parses as JSON with no preprocessing, and nothing else` — `Executable not found in $PATH: "openssl"`.

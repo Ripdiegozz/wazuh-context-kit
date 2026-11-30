@@ -258,3 +258,34 @@ describe("malformed frontmatter", () => {
     expect(() => parseSkill(text)).toThrow(/description/i);
   });
 });
+
+describe("line endings (T11)", () => {
+  // git's core.autocrlf=true (the Windows default) checks SKILL.md out with
+  // CRLF endings. The model is line-based, so `\r` is never content.
+  const lf = [
+    "---",
+    "name: create-pr",
+    "description: Open a pull request",
+    "---",
+    "Preamble line.",
+    "## Steps",
+    "1. Push the branch.",
+    "```sh",
+    "git push",
+    "```",
+    "### Details",
+    "More text.",
+    "",
+  ].join("\n");
+
+  test("a CRLF file parses exactly like its LF twin", () => {
+    expect(parseSkill(lf.replaceAll("\n", "\r\n"))).toEqual(parseSkill(lf));
+  });
+
+  test("no parsed line keeps a trailing carriage return", () => {
+    const parsed = parseSkill(lf.replaceAll("\n", "\r\n"));
+    for (const section of parsed.sections) {
+      for (const line of section.lines) expect(line.endsWith("\r")).toBe(false);
+    }
+  });
+});

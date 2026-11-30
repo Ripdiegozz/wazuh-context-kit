@@ -37,7 +37,7 @@ Constraint (CLAUDE.md): `wazuh/*` repositories stay read-only; every commit/PR g
 | T8 | S8 | inline | pending | |
 | T9 | S9 | inline | pending | |
 | T10 | S10 | inline | pending | |
-| T11 | S11 | inline | pending | |
+| T11 | S11 | inline | done | branch `fix/crlf-skills` |
 
 Route evidence: every task edits `src/cli.ts` and depends on the previous one, so no unit is independent; no Writer trigger reason holds.
 
@@ -60,4 +60,6 @@ Route evidence: every task edits `src/cli.ts` and depends on the previous one, s
 - L15 T4 writer findings: (a) real `skills-diff`/`sync` crash on CRLF `SKILL.md` on base and candidate alike → new S11/T11; (b) the local cached clone `.cache/wazuh-dashboard@5.0.0` shows deleted `__snapshots__/*.snap` (Windows long paths at checkout); local cache only, nothing upstream.
 - L16 T4: RDD `high` (process_boundary); user chose "Omitir esta vez" — declined. PR #89 opened with auto-merge.
 - L17 T5 delegated (context backstop). One top-level handler: AppError → its exit code; anything else → `wazuh-ctx: internal error: …`, exit 70, stack with `WAZUH_CTX_DEBUG=1`; process-level hooks route stray errors from `serve`/`mcp` through it. Invalid `decisions.yml` → exit 2, one line naming the file (was exit 1 + stack). `serve`: invalid-but-JSON body → 400; dataset refusals other than `absent` → 500 with the reason (resolves the T3 advisory). USAGE gains EXIT CODES + `WAZUH_CTX_DEBUG`. Test hook `WAZUH_CTX_TEST_INTERNAL_ERROR=1` (no natural trigger for a bug). RED 15 tests; GREEN `bun test` 576 pass · 4 skip · 1 fail (openssl); smoke OK; differential: only `--help`/USAGE and the two deliberately changed cases differ. Parent spot check: 65 pass, typecheck clean. Follow-ups recorded, not done: filesystem write errors under `--out` still exit 70 rather than 2; `getUnknowns` still 500 for `absent`.
+- L18 T5: RDD `high`; user chose "Omitir esta vez" — declined. PR #90 opened with auto-merge.
+- L19 T11: `parseSkill` normalises CRLF → LF on entry. RED 2 tests (CRLF ≡ LF; no line keeps `\r`); GREEN skills suite 106 pass; real `skills-diff --extract` on the warm CRLF cache now completes (7 of 10 repos, 6 skills) where it crashed before. `bun test` 578 pass · 4 skip · 1 fail (openssl); typecheck clean.
 - Known environmental failure (all tasks): `src/cli.test.ts` › `crosscheck --indexer (crosscheck-live-indexer)` › `--format json with --indexer: stdout parses as JSON with no preprocessing, and nothing else` — `Executable not found in $PATH: "openssl"`.

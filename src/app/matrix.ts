@@ -16,6 +16,7 @@ import { renderMatrixMarkdown } from "../matrix/render.ts";
 import type { BuildInput } from "../matrix/types.ts";
 import { TOOL } from "./context.ts";
 import type { AppDeps } from "./context.ts";
+import { AppError } from "./errors.ts";
 import { fetchSources } from "./repos.ts";
 
 /** Fixture SHAs are fixed, so the instant they were "resolved" is fixed too. */
@@ -113,7 +114,16 @@ async function buildFromRealData(
 }
 
 export async function generateMatrix(options: MatrixOptions, deps: AppDeps): Promise<MatrixResult> {
-  const layers = await loadHumanLayers(deps.roots.dataRoot);
+  // An invalid decisions.yml / decisions.local.yml / annotations.yml is the
+  // person's to fix, not a bug: exit 2 with the loader's own one-line message,
+  // which names the file and the failing entry -- same mapping as
+  // `fetchSources` gives an unloadable sources.yml.
+  let layers: LoadedLayers;
+  try {
+    layers = await loadHumanLayers(deps.roots.dataRoot);
+  } catch (error) {
+    throw new AppError((error as Error).message);
+  }
   const generatedAt = options.frozenTime ?? deps.clock();
 
   const input = options.fixtures

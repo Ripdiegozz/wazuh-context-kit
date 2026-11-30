@@ -5,7 +5,8 @@
  * The composition root and nothing more: parse the arguments into a typed
  * options object per command (`cli/options.ts`), call the use case
  * (`app/`), render its summary (`cli/summary.ts`), map the outcome to an exit
- * code. Exit codes: 0 ok, 1 a gate failed, 2 environment/fatal, 64 usage.
+ * code. Exit codes: 0 ok, 1 a gate failed, 2 environment/fatal, 64 usage,
+ * 70 internal error (a bug; see `reportFailure`).
  */
 
 import { compareWithIndexer, generateCrosscheck } from "./app/crosscheck.ts";
@@ -88,11 +89,26 @@ OPTIONS
   -h, --help            Show this message
   -v, --version         Show version
 
+EXIT CODES
+  0     Success
+  1     A gate failed (--strict unknowns, extract floor, sync anchor ambiguity, check drifted)
+  2     Environment or input error (config missing or invalid, git missing,
+        dataset refused, indexer unreachable)
+  64    Usage error (unknown command or option, missing required flag)
+  70    Internal error -- a bug in wazuh-ctx; rerun with WAZUH_CTX_DEBUG=1 and report it
+
 ENVIRONMENT
   ${DATA_ROOT_ENV}   Same as --data-root (the flag wins)
   WAZUH_CTX_INDEXER_USERNAME, WAZUH_CTX_INDEXER_PASSWORD
                         crosscheck --indexer credentials. Never read from sources.yml.
+  WAZUH_CTX_DEBUG=1     Print the stack trace of an internal error (exit 70)
 `;
+
+const EXIT_USAGE = 64;
+/** EX_SOFTWARE (sysexits.h): an internal error, i.e. a bug. */
+const EXIT_INTERNAL = 70;
+const DEBUG_ENV = "WAZUH_CTX_DEBUG";
+const TEST_INTERNAL_ERROR_ENV = "WAZUH_CTX_TEST_INTERNAL_ERROR";
 
 /** The process clock: the ONE place a use case's "now" comes from. */
 const clock = (): string => new Date().toISOString();
@@ -261,7 +277,7 @@ async function dispatch(command: string, values: CliValues, roots: Roots): Promi
     default:
       console.error(`wazuh-ctx: unknown command '${command}'\n`);
       console.log(USAGE);
-      return 64;
+      return EXIT_USAGE;
   }
 }
 
@@ -284,7 +300,7 @@ async function main(): Promise<number> {
     parsed = parseCliArgs(argv.slice(1));
   } catch (error) {
     console.error(`wazuh-ctx: ${(error as Error).message}`);
-    return 64;
+    return EXIT_USAGE;
   }
 
   if (parsed.values.help === true) {
@@ -292,25 +308,58 @@ async function main(): Promise<number> {
     return 0;
   }
 
-  const roots = await resolveRoots({
-    flag: parsed.values["data-root"],
-    env: process.env,
-    cwd: process.cwd(),
-    packageRoot: packageRoot(),
-    exists: pathExists,
-  });
-
   try {
+    const roots = await resolveRoots({
+      flag: parsed.values["data-root"],
+      env: process.env,
+      cwd: process.cwd(),
+      packageRoot: packageRoot(),
+      exists: pathExists,
+    });
+
+    // Test hook, deliberately absent from USAGE: a bug has no natural trigger
+    // (one that did would be fixed), so `src/cli-errors.test.ts` drives the
+    // internal-error path through this one variable instead.
+    if (process.env[TEST_INTERNAL_ERROR_ENV] === "1") {
+      throw new Error(`simulated failure (${TEST_INTERNAL_ERROR_ENV}=1)`);
+    }
+
     return await dispatch(command, parsed.values, roots);
   } catch (error) {
-    // A use case's named failure: one line on stderr, its own exit code.
-    // Anything else is a bug and keeps crashing loudly.
-    if (error instanceof AppError) {
-      console.error(`wazuh-ctx ${command}: ${error.message}`);
-      return error.exitCode;
-    }
-    throw error;
+    return reportFailure(error, command);
   }
 }
 
-process.exit(await main());
+/**
+ * The one top-level handler. A use case's named failure (`AppError`) is one
+ * line on stderr and its own exit code. Anything else is a bug: exit 70
+ * (EX_SOFTWARE) -- never 1, which means "a gate failed" -- with the stack
+ * trace only under `WAZUH_CTX_DEBUG=1`.
+ */
+function reportFailure(error: unknown, command?: string): number {
+  if (error instanceof AppError) {
+    console.error(`${command === undefined ? "wazuh-ctx" : `wazuh-ctx ${command}`}: ${error.message}`);
+    return error.exitCode;
+  }
+
+  const message = error instanceof Error ? error.message : String(error);
+  console.error(`wazuh-ctx: internal error: ${message}`);
+  if (process.env[DEBUG_ENV] === "1") {
+    console.error(error instanceof Error && error.stack ? error.stack : String(error));
+  } else {
+    console.error(`wazuh-ctx: rerun with ${DEBUG_ENV}=1 for the stack trace.`);
+  }
+  return EXIT_INTERNAL;
+}
+
+// A failure that escapes `main`'s promise chain -- an emitter's `error`, a
+// promise nobody awaited, typically inside the long-running `serve`/`mcp` --
+// would otherwise end the process with Node's default exit 1 and a raw trace.
+// Route it through the same handler so a bug is never mistaken for a gate.
+const exitOnStray = (error: unknown): void => {
+  process.exit(reportFailure(error));
+};
+process.on("uncaughtException", exitOnStray);
+process.on("unhandledRejection", exitOnStray);
+
+process.exit(await main().catch((error: unknown) => reportFailure(error)));

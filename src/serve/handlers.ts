@@ -27,7 +27,13 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { repoBrowseUrl } from "../github.ts";
-import { loadDataset, provenanceFor, type Clock, type Provenance } from "../mcp/dataset.ts";
+import {
+  loadDataset,
+  provenanceFor,
+  type Clock,
+  type DatasetRefusal,
+  type Provenance,
+} from "../mcp/dataset.ts";
 import { readTelemetryRecords } from "../mcp/telemetry.ts";
 import {
   parseAnnotations,
@@ -99,9 +105,45 @@ export interface HttpOk<T> {
   readonly body: T;
 }
 
+/**
+ * 400 the request does not validate (the client's to fix); 403 a write outside
+ * the allow-list; 404 nothing there; 500 the dataset exists but is unusable
+ * (`error` names the `loadDataset` refusal).
+ */
 export interface HttpRefused {
-  readonly status: 403 | 404;
+  readonly status: 400 | 403 | 404 | 500;
   readonly body: RefusedBody;
+}
+
+function badRequest(message: string): HttpRefused {
+  return { status: 400, body: { error: "bad-request", message } };
+}
+
+/**
+ * Only an ABSENT dataset is "not found". A malformed, hash-mismatched or
+ * schema-incompatible one is there and refused -- a server-side fault, so
+ * 500, with the refusal reason as `error` so the reader learns which one.
+ */
+function datasetRefused(refusal: DatasetRefusal): HttpRefused {
+  return {
+    status: refusal.reason === "absent" ? 404 : 500,
+    body: { error: refusal.reason, message: refusal.message },
+  };
+}
+
+/**
+ * The HTTP layer only guarantees the body is JSON, not that it is a save
+ * request. Checked before anything reads a field, so `null`, an array or a
+ * non-string `target` is a 400 rather than a TypeError surfacing as a 500.
+ */
+function saveRequestProblem(request: unknown): string | undefined {
+  if (typeof request !== "object" || request === null || Array.isArray(request)) {
+    return "request body must be a JSON object";
+  }
+  if (typeof (request as { target?: unknown }).target !== "string") {
+    return 'request body: "target" must be a string';
+  }
+  return undefined;
 }
 
 /**
@@ -246,12 +288,7 @@ export function createServeHandlers(options: ServeHandlersOptions): ServeHandler
   return {
     async getMatrix() {
       const loaded = await loadDataset(options.outRoot, options.ref);
-      if (!loaded.ok) {
-        return {
-          status: 404,
-          body: { error: loaded.reason, message: loaded.message },
-        };
-      }
+      if (!loaded.ok) return datasetRefused(loaded);
       return {
         status: 200,
         body: {
@@ -324,6 +361,9 @@ export function createServeHandlers(options: ServeHandlersOptions): ServeHandler
     },
 
     async postDecisions(request) {
+      const problem = saveRequestProblem(request);
+      if (problem !== undefined) return badRequest(problem);
+
       let resolvedPath: string;
       try {
         resolvedPath = assertAllowedWrite(options.root, request.target);
@@ -334,7 +374,12 @@ export function createServeHandlers(options: ServeHandlersOptions): ServeHandler
         throw err;
       }
 
-      const proposed = parseDecisions(request.entries, "decisions (request body)");
+      let proposed: Decision[];
+      try {
+        proposed = parseDecisions(request.entries, "decisions (request body)");
+      } catch (err) {
+        return badRequest((err as Error).message);
+      }
       const existingRaw = await readYamlArray(options.fs, resolvedPath);
       const existing = parseDecisions(existingRaw, request.target);
 
@@ -357,6 +402,9 @@ export function createServeHandlers(options: ServeHandlersOptions): ServeHandler
     },
 
     async postAnnotations(request) {
+      const problem = saveRequestProblem(request);
+      if (problem !== undefined) return badRequest(problem);
+
       let resolvedPath: string;
       try {
         resolvedPath = assertAllowedWrite(options.root, request.target);
@@ -367,7 +415,12 @@ export function createServeHandlers(options: ServeHandlersOptions): ServeHandler
         throw err;
       }
 
-      const proposed = parseAnnotations(request.entries, "annotations (request body)");
+      let proposed: Annotation[];
+      try {
+        proposed = parseAnnotations(request.entries, "annotations (request body)");
+      } catch (err) {
+        return badRequest((err as Error).message);
+      }
       const existingRaw = await readYamlArray(options.fs, resolvedPath);
       const existing = parseAnnotations(existingRaw, request.target);
 

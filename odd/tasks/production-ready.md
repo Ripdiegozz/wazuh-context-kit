@@ -30,8 +30,8 @@ Constraint (CLAUDE.md): `wazuh/*` repositories stay read-only; every commit/PR g
 | T1 | S1 | inline | done | PR #86 (merged) |
 | T2 | S2 | inline | done | PR #87 (merged) |
 | T3 | S3 | inline | done | PR #88 |
-| T4 | S4 | delegated (context backstop) | done | branch `feat/app-layer` |
-| T5 | S5 | inline | pending | |
+| T4 | S4 | delegated (context backstop) | done | PR #89 |
+| T5 | S5 | delegated (context backstop) | done | branch `feat/errors` |
 | T6 | S6 | inline | pending | |
 | T7 | S7 | inline | pending | |
 | T8 | S8 | inline | pending | |
@@ -58,4 +58,6 @@ Route evidence: every task edits `src/cli.ts` and depends on the previous one, s
 - L13 T3: RDD `medium` after escalation item 1; user chose "Omitir esta vez" — declined. Independent verifier (item 1): 6/6 PASS, no blockers; confirmed base crashed with a stack trace on a non-JSON dataset, candidate exits 2 with one line. Advisory kept for T5: `serve` `getMatrix` answers 404 for every refusal. PR #88 opened with auto-merge.
 - L14 T4 delegated to one bounded writer (context backstop, ~150k advisory). Result: `cli.ts` 1108 → 280 lines; `src/app/` (errors, context, roots, repos, matrix, crosscheck, skills, sync) and `src/cli/` (options, summary, servers); `sync` passes `--frozen-time`. Differential vs base: 19 cases, stdout/stderr/exit identical. `bun test` 560 pass · 4 skip · 1 fail (openssl); typecheck clean; smoke OK. Parent spot check: CLI + app suites 37 pass / 1 known fail; diff within allowed surfaces.
 - L15 T4 writer findings: (a) real `skills-diff`/`sync` crash on CRLF `SKILL.md` on base and candidate alike → new S11/T11; (b) the local cached clone `.cache/wazuh-dashboard@5.0.0` shows deleted `__snapshots__/*.snap` (Windows long paths at checkout); local cache only, nothing upstream.
+- L16 T4: RDD `high` (process_boundary); user chose "Omitir esta vez" — declined. PR #89 opened with auto-merge.
+- L17 T5 delegated (context backstop). One top-level handler: AppError → its exit code; anything else → `wazuh-ctx: internal error: …`, exit 70, stack with `WAZUH_CTX_DEBUG=1`; process-level hooks route stray errors from `serve`/`mcp` through it. Invalid `decisions.yml` → exit 2, one line naming the file (was exit 1 + stack). `serve`: invalid-but-JSON body → 400; dataset refusals other than `absent` → 500 with the reason (resolves the T3 advisory). USAGE gains EXIT CODES + `WAZUH_CTX_DEBUG`. Test hook `WAZUH_CTX_TEST_INTERNAL_ERROR=1` (no natural trigger for a bug). RED 15 tests; GREEN `bun test` 576 pass · 4 skip · 1 fail (openssl); smoke OK; differential: only `--help`/USAGE and the two deliberately changed cases differ. Parent spot check: 65 pass, typecheck clean. Follow-ups recorded, not done: filesystem write errors under `--out` still exit 70 rather than 2; `getUnknowns` still 500 for `absent`.
 - Known environmental failure (all tasks): `src/cli.test.ts` › `crosscheck --indexer (crosscheck-live-indexer)` › `--format json with --indexer: stdout parses as JSON with no preprocessing, and nothing else` — `Executable not found in $PATH: "openssl"`.

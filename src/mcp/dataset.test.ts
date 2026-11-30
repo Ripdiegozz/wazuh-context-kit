@@ -15,6 +15,7 @@ import { describe, expect, test } from "bun:test";
 import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { computePayloadHash, type HashablePayload } from "../matrix/hash.ts";
 import {
   loadDataset,
   provenanceFor,
@@ -88,6 +89,66 @@ describe("loadDataset", () => {
     } finally {
       await rm(tmpRoot, { recursive: true, force: true });
     }
+  });
+
+  /** Copies the real dataset, lets `mutate` edit it, re-seals the hash, loads it. */
+  async function loadMutated(mutate: (matrix: Record<string, unknown>) => void, raw?: string) {
+    const tmpRoot = await mkdtemp(join(tmpdir(), "wazuh-ctx-mcp-dataset-schema-"));
+    try {
+      const datasetDir = join(tmpRoot, REF);
+      await cp(join(REAL_OUT_ROOT, REF), datasetDir, { recursive: true });
+      const matrixPath = join(datasetDir, "matrix.json");
+      if (raw !== undefined) {
+        await writeFile(matrixPath, raw, "utf8");
+      } else {
+        const matrix = JSON.parse(await readFile(matrixPath, "utf8")) as Record<string, unknown>;
+        mutate(matrix);
+        const { meta: _meta, payloadHash: _hash, ...payload } = matrix;
+        matrix.payloadHash = computePayloadHash(payload as HashablePayload);
+        await writeFile(matrixPath, JSON.stringify(matrix, null, 2), "utf8");
+      }
+      return await loadDataset(tmpRoot, REF);
+    } finally {
+      await rm(tmpRoot, { recursive: true, force: true });
+    }
+  }
+
+  test("4.6: a matrix.json that is not JSON refuses as malformed, never throws", async () => {
+    const result = await loadMutated(() => undefined, "{ truncated");
+    expect(result.ok).toBe(false);
+    if (result.ok) throw new Error("expected load to refuse");
+    expect(result.reason).toBe("malformed");
+    expect(result.message).toContain("matrix.json");
+  });
+
+  test("4.7: a dataset without schemaVersion (older generator) refuses as schema-incompatible", async () => {
+    const result = await loadMutated((matrix) => {
+      delete matrix.schemaVersion;
+    });
+    expect(result.ok).toBe(false);
+    if (result.ok) throw new Error("expected load to refuse");
+    expect(result.reason).toBe("schema-incompatible");
+    expect(result.message).toContain("older wazuh-ctx");
+  });
+
+  test("4.8: a newer schemaVersion refuses before the hash is even checked", async () => {
+    const result = await loadMutated((matrix) => {
+      matrix.schemaVersion = 99;
+    });
+    expect(result.ok).toBe(false);
+    if (result.ok) throw new Error("expected load to refuse");
+    expect(result.reason).toBe("schema-incompatible");
+    expect(result.message).toContain("schemaVersion 99");
+  });
+
+  test("4.9: a correctly sealed dataset with a wrongly typed field refuses, naming the field", async () => {
+    const result = await loadMutated((matrix) => {
+      (matrix.plugins as Array<Record<string, unknown>>)[0]!.world = "somewhere-else";
+    });
+    expect(result.ok).toBe(false);
+    if (result.ok) throw new Error("expected load to refuse");
+    expect(result.reason).toBe("schema-incompatible");
+    expect(result.message).toContain("plugins.0.world");
   });
 });
 

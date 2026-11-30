@@ -64,8 +64,10 @@ if (!HAS_WARM_CACHE) {
  * which is the point: an intentional edit updates this literal in the same
  * commit, and an unintentional one fails review instead of passing silently.
  */
+// Moved from sha256:ad56451d… when `schemaVersion: 1` entered the hashed
+// payload (matrix/schema.ts); stripping that one key reproduces the old value.
 const FIXTURES_PAYLOAD_HASH =
-  "sha256:ad56451d4204d72292b55b7f8667b779aa3791e836216398a603186e1a435277";
+  "sha256:c209b1f532cbe812c7ff97228fe6378c06d35c3ebb44b75a665f46d5e6b54013";
 // Moved from sha256:1f9274f5… when `core` and `unresolvedDependencies` entered
 // the hashed payload (design D5). The old value is kept in this comment on
 // purpose: the pin exists so a payload change is a deliberate edit in the same

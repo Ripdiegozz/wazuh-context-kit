@@ -1,9 +1,10 @@
 {
+  "schemaVersion": 1,
   "meta": {
     "generatedAt": "2026-11-28T13:12:31.537Z",
     "tool": "wazuh-ctx@0.1.0"
   },
-  "payloadHash": "sha256:198927f2a2c47ddedb9769e86e41cb77c474720473613c4c56c5a72884aa08ee",
+  "payloadHash": "sha256:0a501c6a7389e59283bbb5b2d0c7a6703c15aad0d0a2bd5dd5ed48998949794a",
   "ref": "5.0.0",
   "resolvedAt": "2026-11-28T13:12:35.246Z",
   "resolvedRefs": {

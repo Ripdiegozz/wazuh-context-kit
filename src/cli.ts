@@ -44,6 +44,8 @@ import { mergeSettings } from "./settings/merge.ts";
 import type { MergedSettings } from "./settings/types.ts";
 import { createNodeServeFs } from "./serve/handlers.ts";
 import { startServeServer } from "./serve/server.ts";
+import { DATA_ROOT_ENV, packageRoot, pathExists, resolveRoots } from "./paths.ts";
+import type { Roots } from "./paths.ts";
 import { loadSources } from "./sources.ts";
 import { applySync, checkStandards } from "./standards/apply.ts";
 import { planSync } from "./standards/plan.ts";
@@ -85,7 +87,9 @@ OPTIONS
   --strict              Exit non-zero when unknowns[] is non-empty
   --extract             skills-diff: also project core/, overrides/<repo>/, conflicts/
   --frozen-time <iso>   Pin meta.generatedAt for reproducible runs
-  --out <dir>           Output directory (default: out)
+  --out <dir>           Output directory (default: <data root>/out)
+  --data-root <dir>     Where sources.yml, decisions.yml, .cache/ and out/ live
+                        (default: cwd if it holds sources.yml, else the installed package)
   --repo <name>         sync: which repository's overrides to materialise
   --target <dir>        sync/check: the repository directory to write into / inspect
   --indexer <url>       crosscheck: also compare against a running indexer (read-only)
@@ -102,13 +106,29 @@ OPTIONS
   -h, --help            Show this message
   -v, --version         Show version
 
-ENVIRONMENT (crosscheck --indexer only)
+ENVIRONMENT
+  ${DATA_ROOT_ENV}   Same as --data-root (the flag wins)
   WAZUH_CTX_INDEXER_USERNAME, WAZUH_CTX_INDEXER_PASSWORD
-                        Indexer credentials. Never read from sources.yml.
+                        crosscheck --indexer credentials. Never read from sources.yml.
 `;
 
 interface CommandResult {
   code: number;
+}
+
+/**
+ * `--out` as the person typed it, or the data root's `out/`. Kept as the
+ * literal `"out"` when the data root IS the cwd, so the summary lines every
+ * command prints stay exactly what they were before the roots were split.
+ */
+function outDirFor(values: Record<string, unknown>, roots: Roots): string {
+  const out = values.out as string | undefined;
+  if (out !== undefined) return out;
+  return roots.dataRoot === roots.workspaceRoot ? "out" : join(roots.dataRoot, "out");
+}
+
+function cacheRootFor(roots: Roots): string {
+  return resolve(roots.dataRoot, ".cache");
 }
 
 /** Oldest wins: staleness must be conservative (design decision, resolvedAt). */
@@ -150,15 +170,16 @@ async function buildFromRealData(
   ref: string,
   generatedAt: string,
   refresh: boolean,
+  roots: Roots,
 ): Promise<BuildInput | { fatal: string }> {
   let sources: Awaited<ReturnType<typeof loadSources>>;
   try {
-    sources = await loadSources(process.cwd());
+    sources = await loadSources(roots.dataRoot);
   } catch (error) {
     return { fatal: (error as Error).message };
   }
 
-  const cacheRoot = resolve(process.cwd(), ".cache");
+  const cacheRoot = cacheRootFor(roots);
   const io = createFetchIo();
 
   let fetchOutcome: Awaited<ReturnType<typeof fetchRepos>>;
@@ -212,20 +233,20 @@ async function buildFromRealData(
   };
 }
 
-async function runMatrix(values: Record<string, unknown>): Promise<CommandResult> {
+async function runMatrix(values: Record<string, unknown>, roots: Roots): Promise<CommandResult> {
   const ref = (values.ref as string | undefined) ?? "5.0.0";
-  const outDir = (values.out as string | undefined) ?? "out";
+  const outDir = outDirFor(values, roots);
   const frozenTime = values["frozen-time"] as string | undefined;
   const useFixtures = values.fixtures === true;
   const useRefresh = values.refresh === true;
 
-  const layers = await loadHumanLayers(process.cwd());
+  const layers = await loadHumanLayers(roots.dataRoot);
   const now = new Date().toISOString();
   const generatedAt = frozenTime ?? now;
 
   const input = useFixtures
     ? await buildFromFixtures(layers, ref, generatedAt)
-    : await buildFromRealData(layers, ref, generatedAt, useRefresh);
+    : await buildFromRealData(layers, ref, generatedAt, useRefresh, roots);
 
   if ("fatal" in input) {
     console.error(`wazuh-ctx matrix: ${input.fatal}`);
@@ -300,9 +321,9 @@ async function runMatrix(values: Record<string, unknown>): Promise<CommandResult
  * Scanning source is deliberately NOT part of `matrix`: it reads thousands of
  * files and the matrix does not need it. Only this command pays for it.
  */
-async function runCrosscheck(values: Record<string, unknown>): Promise<CommandResult> {
+async function runCrosscheck(values: Record<string, unknown>, roots: Roots): Promise<CommandResult> {
   const ref = (values.ref as string | undefined) ?? "5.0.0";
-  const outDir = (values.out as string | undefined) ?? "out";
+  const outDir = outDirFor(values, roots);
   const frozenTime = values["frozen-time"] as string | undefined;
 
   // The crosscheck reads plugin SOURCE, which the fixtures do not carry.
@@ -318,13 +339,13 @@ async function runCrosscheck(values: Record<string, unknown>): Promise<CommandRe
 
   let sources: Awaited<ReturnType<typeof loadSources>>;
   try {
-    sources = await loadSources(process.cwd());
+    sources = await loadSources(roots.dataRoot);
   } catch (error) {
     console.error(`wazuh-ctx crosscheck: ${(error as Error).message}`);
     return { code: 2 };
   }
 
-  const cacheRoot = resolve(process.cwd(), ".cache");
+  const cacheRoot = cacheRootFor(roots);
   const io = createFetchIo();
 
   let fetchOutcome: Awaited<ReturnType<typeof fetchRepos>>;
@@ -474,9 +495,9 @@ async function runCrosscheck(values: Record<string, unknown>): Promise<CommandRe
  * zero" this change exists to close (see `matrix, crosscheck` for the sibling
  * decision on `--fixtures` scope).
  */
-async function runSkillsDiff(values: Record<string, unknown>): Promise<CommandResult> {
+async function runSkillsDiff(values: Record<string, unknown>, roots: Roots): Promise<CommandResult> {
   const ref = (values.ref as string | undefined) ?? "5.0.0";
-  const outDir = (values.out as string | undefined) ?? "out";
+  const outDir = outDirFor(values, roots);
   const frozenTime = values["frozen-time"] as string | undefined;
 
   if (values.fixtures === true) {
@@ -489,13 +510,13 @@ async function runSkillsDiff(values: Record<string, unknown>): Promise<CommandRe
 
   let sources: Awaited<ReturnType<typeof loadSources>>;
   try {
-    sources = await loadSources(process.cwd());
+    sources = await loadSources(roots.dataRoot);
   } catch (error) {
     console.error(`wazuh-ctx skills-diff: ${(error as Error).message}`);
     return { code: 2 };
   }
 
-  const cacheRoot = resolve(process.cwd(), ".cache");
+  const cacheRoot = cacheRootFor(roots);
   const io = createFetchIo();
 
   let fetchOutcome: Awaited<ReturnType<typeof fetchRepos>>;
@@ -668,18 +689,19 @@ async function runSkillsDiff(values: Record<string, unknown>): Promise<CommandRe
  */
 async function loadExtractionForSync(
   values: Record<string, unknown>,
+  roots: Roots,
 ): Promise<{ readonly extracted: readonly ExtractedSkill[]; readonly mergedSettings: MergedSettings | undefined } | CommandResult> {
   const ref = (values.ref as string | undefined) ?? "5.0.0";
 
   let sources: Awaited<ReturnType<typeof loadSources>>;
   try {
-    sources = await loadSources(process.cwd());
+    sources = await loadSources(roots.dataRoot);
   } catch (error) {
     console.error(`wazuh-ctx sync: ${(error as Error).message}`);
     return { code: 2 };
   }
 
-  const cacheRoot = resolve(process.cwd(), ".cache");
+  const cacheRoot = cacheRootFor(roots);
   const io = createFetchIo();
 
   let fetchOutcome: Awaited<ReturnType<typeof fetchRepos>>;
@@ -752,7 +774,7 @@ function isExtractionFailure(
  * is reported with a non-zero exit distinct from "every skill blocked",
  * which is success (see below).
  */
-async function runSync(values: Record<string, unknown>): Promise<CommandResult> {
+async function runSync(values: Record<string, unknown>, roots: Roots): Promise<CommandResult> {
   const repo = values.repo as string | undefined;
   const target = values.target as string | undefined;
 
@@ -765,7 +787,7 @@ async function runSync(values: Record<string, unknown>): Promise<CommandResult> 
     return { code: 64 };
   }
 
-  const outcome = await loadExtractionForSync(values);
+  const outcome = await loadExtractionForSync(values, roots);
   if (isExtractionFailure(outcome)) return outcome;
 
   let plan: ReturnType<typeof planSync>;
@@ -830,16 +852,16 @@ async function runCheck(values: Record<string, unknown>): Promise<CommandResult>
  * `onclose`, never replacing it -- `McpServer` relies on that callback for
  * its own bookkeeping).
  */
-async function runMcp(values: Record<string, unknown>): Promise<CommandResult> {
+async function runMcp(values: Record<string, unknown>, roots: Roots): Promise<CommandResult> {
   const ref = (values.ref as string | undefined) ?? "5.0.0";
-  const outDir = (values.out as string | undefined) ?? "out";
+  const outDir = outDirFor(values, roots);
   const allowRefMismatch = values["allow-ref-mismatch"] === true;
   const telemetryEnabled = values["no-telemetry"] !== true;
   const runtimeUrl = values.runtime as string | undefined;
 
   let sources: Awaited<ReturnType<typeof loadSources>>;
   try {
-    sources = await loadSources(process.cwd());
+    sources = await loadSources(roots.dataRoot);
   } catch (error) {
     console.error(`wazuh-ctx mcp: ${(error as Error).message}`);
     return { code: 2 };
@@ -855,7 +877,9 @@ async function runMcp(values: Record<string, unknown>): Promise<CommandResult> {
 
   const startup = await runStartup({
     git: createGitRunner(),
-    cwd: process.cwd(),
+    // The ONE place the workspace root is read: where the person is standing,
+    // never where the dataset lives.
+    cwd: roots.workspaceRoot,
     sources,
     matrix: dataset.matrix,
     allowRefMismatch,
@@ -873,7 +897,9 @@ async function runMcp(values: Record<string, unknown>): Promise<CommandResult> {
 
   const telemetry = createTelemetrySink({
     enabled: telemetryEnabled,
-    path: join(resolve(process.cwd(), ".cache"), "mcp-telemetry.jsonl"),
+    // Under the data root, never the workspace: an agent's telemetry must not
+    // appear as an untracked `.cache/` inside the consumer's own checkout.
+    path: join(cacheRootFor(roots), "mcp-telemetry.jsonl"),
     clock,
   });
 
@@ -917,6 +943,16 @@ async function runMcp(values: Record<string, unknown>): Promise<CommandResult> {
       previousOnClose?.();
       resolvePromise();
     };
+    // The SDK's StdioServerTransport listens for `data` and `error` on stdin
+    // but never for `end`, so a client that disconnects (closes our stdin)
+    // left this process running forever -- one orphaned server per editor
+    // session. EOF on stdin IS the disconnect; close the transport on it,
+    // which fires `onclose` above.
+    const closeOnEof = (): void => {
+      void transport.close();
+    };
+    process.stdin.once("end", closeOnEof);
+    process.stdin.once("close", closeOnEof);
   });
 
   return { code: 0 };
@@ -934,9 +970,9 @@ async function runMcp(values: Record<string, unknown>): Promise<CommandResult> {
  * its YAML diff before it writes anything. SPEC 1.5.1: the save button does not
  * mutate state, it produces a diff to commit.
  */
-async function runServe(values: Record<string, unknown>): Promise<CommandResult> {
+async function runServe(values: Record<string, unknown>, roots: Roots): Promise<CommandResult> {
   const ref = (values.ref as string | undefined) ?? "5.0.0";
-  const outDir = (values.out as string | undefined) ?? "out";
+  const outDir = outDirFor(values, roots);
   const portValue = values.port as string | undefined;
   const port = portValue === undefined ? DEFAULT_SERVE_PORT : Number(portValue);
 
@@ -945,8 +981,8 @@ async function runServe(values: Record<string, unknown>): Promise<CommandResult>
     return { code: 64 };
   }
 
-  const root = process.cwd();
-  const outRoot = resolve(root, outDir);
+  const root = roots.dataRoot;
+  const outRoot = resolve(roots.workspaceRoot, outDir);
 
   // Fail here rather than on the first request: a dashboard that loads and then
   // reports "no dataset" has wasted the reader's attention to say what the
@@ -965,7 +1001,7 @@ async function runServe(values: Record<string, unknown>): Promise<CommandResult>
       root,
       port,
       clock: () => new Date().toISOString(),
-      telemetryPath: join(resolve(root, ".cache"), "mcp-telemetry.jsonl"),
+      telemetryPath: join(cacheRootFor(roots), "mcp-telemetry.jsonl"),
       fs: createNodeServeFs(),
     });
   } catch (error) {
@@ -1012,6 +1048,7 @@ async function main(): Promise<number> {
       options: {
         ref: { type: "string" },
         out: { type: "string" },
+        "data-root": { type: "string" },
         "frozen-time": { type: "string" },
         fixtures: { type: "boolean" },
         refresh: { type: "boolean" },
@@ -1039,21 +1076,29 @@ async function main(): Promise<number> {
     return 0;
   }
 
+  const roots = await resolveRoots({
+    flag: parsed.values["data-root"],
+    env: process.env,
+    cwd: process.cwd(),
+    packageRoot: packageRoot(),
+    exists: pathExists,
+  });
+
   switch (command) {
     case "matrix":
-      return (await runMatrix(parsed.values)).code;
+      return (await runMatrix(parsed.values, roots)).code;
     case "crosscheck":
-      return (await runCrosscheck(parsed.values)).code;
+      return (await runCrosscheck(parsed.values, roots)).code;
     case "skills-diff":
-      return (await runSkillsDiff(parsed.values)).code;
+      return (await runSkillsDiff(parsed.values, roots)).code;
     case "sync":
-      return (await runSync(parsed.values)).code;
+      return (await runSync(parsed.values, roots)).code;
     case "check":
       return (await runCheck(parsed.values)).code;
     case "serve":
-      return (await runServe(parsed.values)).code;
+      return (await runServe(parsed.values, roots)).code;
     case "mcp":
-      return (await runMcp(parsed.values)).code;
+      return (await runMcp(parsed.values, roots)).code;
     default:
       console.error(`wazuh-ctx: unknown command '${command}'\n`);
       console.log(USAGE);

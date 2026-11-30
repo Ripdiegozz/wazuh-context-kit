@@ -1,0 +1,50 @@
+# production-ready — make wazuh-ctx installable and solid
+
+Objective: turn the working prototype into a tool other developers can install and rely on.
+Branch: one branch per PR, each merged to `master` before the next (stacked-to-main, sequential).
+Test runner: `bun test` + `bun run typecheck` + `bun run build` + Node smoke (`node dist/cli.js`).
+
+## Specs
+
+User request (L1): "arranca con todos secuencialmente dale go go govas abriendo pr y mergeando esto debe quedar production ready"
+"todos" refers to the nine improvements proposed in this conversation (P0.1–P2.9).
+
+- **S1 (P0.1) Two roots.** Data root (dataset + `sources.yml` + `decisions.yml` + `annotations.yml` + `.cache/`) resolves `--data-root` → `WAZUH_CTX_DATA_ROOT` → cwd if it holds `sources.yml` → the installed package directory (from `import.meta.url`). Workspace root is `process.cwd()`. `wazuh-ctx mcp` run from a consumer checkout must find the packaged `out/` and `sources.yml`, and write nothing into that checkout.
+- **S2 (P0.2) No Bun at runtime.** `src/` runs on Node >= 22: `serve` uses `node:http`; `--indexer-skip-tls-verify` actually disables verification on Node. CI smoke-tests `serve` and `mcp` under Node, not only `--version`.
+- **S3 (P0.3) Versioned dataset contract.** `matrix.json` carries a `schemaVersion`; it is validated with zod at load; an incompatible or malformed dataset is a typed refusal, not a crash.
+- **S4 (P1.4) Thin CLI.** Pipelines move to an application layer that returns data; `cli.ts` parses args, calls the use case, renders, maps exit codes. The four copies of the load-sources → fetch block become one. `sync` honours `--frozen-time`.
+- **S5 (P1.5) One error model.** A typed user error carries its exit code; one top-level handler; an invalid `decisions.yml` exits 2 with a message, not a stack trace; `serve` answers 400 to invalid bodies.
+- **S6 (P1.6) Shared UI contract.** `ui/` imports the server contract types instead of hand-copying them.
+- **S7 (P2.7) Multiple versions.** `sources.yml` `refs` is used: the default ref comes from it (no hardcoded `"5.0.0"` in `src/`), and `mcp`/`serve` pick the dataset matching the detected branch when available.
+- **S8 (P2.8) FileSystem port.** `parse/` and `skills/load` read through an injected read-only filesystem interface.
+- **S9 (P2.9) Packaging.** `serve` ships and serves the built UI; test fixtures are not imported by the production CLI path; `VERSION` comes from `package.json`.
+- **S10 Consumer README.** A root `README.md` explains install, MCP setup, and commands for consumers.
+
+Constraint (CLAUDE.md): `wazuh/*` repositories stay read-only; every commit/PR goes to `Ripdiegozz/wazuh-context-kit`.
+
+## Tasks
+
+| ID | Specs | Route | Status | Commit / PR |
+|---|---|---|---|---|
+| T1 | S1 | inline | done | branch `feat/data-root` |
+| T2 | S2 | inline | pending | |
+| T3 | S3 | inline | pending | |
+| T4 | S4 | inline | pending | |
+| T5 | S5 | inline | pending | |
+| T6 | S6 | inline | pending | |
+| T7 | S7 | inline | pending | |
+| T8 | S8 | inline | pending | |
+| T9 | S9 | inline | pending | |
+| T10 | S10 | inline | pending | |
+
+Route evidence: every task edits `src/cli.ts` and depends on the previous one, so no unit is independent; no Writer trigger reason holds.
+
+## Log
+
+- L1 (2026-11-29) User: "arranca con todos secuencialmente dale go go govas abriendo pr y mergeando esto debe quedar production ready"
+- L2 Baseline on `5f7b217`: `bun test` 525 pass · 8 skip · 0 fail; typecheck clean. RDD on (global).
+- L3 Engram tools are not available in this runtime: mirror `odd/production-ready/tasks` is **pending**.
+- L4 T1 decision: S1 rewritten from "default to package dir" to a precedence that keeps cwd-with-`sources.yml` first, because every build-time CLI test (and the maintainer's checkout) relies on cwd being the data root. Telemetry moved from `<cwd>/.cache` to `<data root>/.cache` so `mcp` never writes into a consumer's checkout; `serve` reads the same path.
+- L5 T1 found and fixed a real defect: the SDK `StdioServerTransport` never listens for stdin `end` (`node_modules/@modelcontextprotocol/server/dist/stdio.mjs:52-53`), so `wazuh-ctx mcp` never exited when its client disconnected. `runMcp` now closes the transport on stdin EOF. RED: probe killed after 5 s (exit 143); GREEN: exit 0.
+- L6 T1 evidence: `bun test` 535 pass · 4 skip · 1 fail — the fail is `crosscheck --indexer --format json`, which needs `openssl` (absent on this machine) and only runs when `.cache/` is warm; a test run that fell through to the package root warmed `.cache/` (read-only clones). Typecheck clean. `node dist/cli.js mcp` from an empty temp cwd: serves ref 5.0.0, exit 0 on stdin EOF, cwd left empty.
+- Known environmental failure (all tasks): `src/cli.test.ts` › `crosscheck --indexer (crosscheck-live-indexer)` › `--format json with --indexer: stdout parses as JSON with no preprocessing, and nothing else` — `Executable not found in $PATH: "openssl"`.

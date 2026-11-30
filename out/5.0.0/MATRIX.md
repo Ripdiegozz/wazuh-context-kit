@@ -88,7 +88,7 @@
 ---
 
 - ref: `5.0.0`
-- payloadHash: `sha256:198927f2a2c47ddedb9769e86e41cb77c474720473613c4c56c5a72884aa08ee`
+- payloadHash: `sha256:0a501c6a7389e59283bbb5b2d0c7a6703c15aad0d0a2bd5dd5ed48998949794a`
 - resolvedAt: `2026-11-28T13:12:35.246Z`
 - resolvedRefs:
   - `wazuh-dashboard` → `a19f1e9abf08f22b508158cf2a2e690c9cbb65eb`

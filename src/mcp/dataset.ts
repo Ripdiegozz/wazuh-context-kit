@@ -15,6 +15,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { verifyPayloadHash } from "../matrix/hash.ts";
+import { validateMatrixJson, validateMatrixVersion } from "../matrix/schema.ts";
 import type { IndexTemplate, MatrixJson, WcsModule } from "../matrix/types.ts";
 
 /** ISO-8601. Injected so nothing in this module reads the real clock. */
@@ -36,7 +37,26 @@ export interface DatasetHashMismatch {
   readonly message: string;
 }
 
-export type DatasetRefusal = DatasetAbsent | DatasetHashMismatch;
+/** The file exists but is not JSON (truncated write, merge conflict, wrong file). */
+export interface DatasetMalformed {
+  readonly ok: false;
+  readonly reason: "malformed";
+  readonly path: string;
+  readonly message: string;
+}
+
+/**
+ * The file is JSON but not a dataset this reader understands: no or another
+ * `schemaVersion`, or a field whose shape the schema rejects.
+ */
+export interface DatasetSchemaIncompatible {
+  readonly ok: false;
+  readonly reason: "schema-incompatible";
+  readonly path: string;
+  readonly message: string;
+}
+
+export type DatasetRefusal = DatasetAbsent | DatasetHashMismatch | DatasetMalformed | DatasetSchemaIncompatible;
 
 export interface DatasetLoaded {
   readonly ok: true;
@@ -63,9 +83,13 @@ function isEnoent(err: unknown): boolean {
 }
 
 /**
- * Steps 1-2 of the startup sequence (design): load, then verify. Neither
- * refusal is thrown -- the caller (unit 5's `startup.ts`) decides how a
- * refusal becomes a process exit; this module only reports it.
+ * Steps 1-2 of the startup sequence (design): load, then verify. No refusal
+ * is thrown -- the caller (unit 5's `startup.ts`) decides how a refusal
+ * becomes a process exit; this module only reports it.
+ *
+ * Order: parse → schemaVersion → payload hash → shape. The version comes
+ * before the hash because a future format may hash differently, and a
+ * "hash mismatch" would then misdescribe what is really a version gap.
  */
 export async function loadDataset(outRoot: string, ref: string): Promise<DatasetLoadResult> {
   const path = matrixJsonPath(outRoot, ref);
@@ -85,7 +109,26 @@ export async function loadDataset(outRoot: string, ref: string): Promise<Dataset
     throw err;
   }
 
-  const matrix = JSON.parse(raw) as MatrixJson;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (err) {
+    return {
+      ok: false,
+      reason: "malformed",
+      path,
+      message: `dataset at ${path} is not valid JSON (${(err as Error).message})`,
+    };
+  }
+
+  const versionGate = validateMatrixVersion(parsed);
+  if (!versionGate.ok) {
+    return { ok: false, reason: "schema-incompatible", path, message: `${path}: ${versionGate.message}` };
+  }
+
+  // The version gate guarantees a JSON object, so the hash can be computed;
+  // the full shape is checked right after, before anything reads a field.
+  const matrix = parsed as MatrixJson;
   const verification = verifyPayloadHash(matrix);
 
   if (!verification.ok) {
@@ -99,6 +142,11 @@ export async function loadDataset(outRoot: string, ref: string): Promise<Dataset
         `payloadHash mismatch for ${path}: ` +
         `expected ${verification.expected}, actual ${verification.actual}`,
     };
+  }
+
+  const shape = validateMatrixJson(parsed);
+  if (!shape.ok) {
+    return { ok: false, reason: "schema-incompatible", path, message: `${path}: ${shape.message}` };
   }
 
   return { ok: true, path, matrix };

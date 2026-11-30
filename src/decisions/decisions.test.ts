@@ -4,7 +4,9 @@
 
 import { describe, expect, test } from "bun:test";
 import { allFacts, securityAnalytics, wazuhCore } from "../../fixtures/facts.ts";
+import { createHash } from "node:crypto";
 import { buildMatrix } from "../matrix/build.ts";
+import { canonicalize } from "../matrix/hash.ts";
 import { renderMatrixMarkdown } from "../matrix/render.ts";
 import type { Annotation, BuildInput, Decision } from "../matrix/types.ts";
 
@@ -230,8 +232,12 @@ describe("overlay: local marking", () => {
       }
     }
 
-    expect(matrix.payloadHash).toBe(
-      "sha256:4009de2a3c7bd993f74ea381a0b2ba1ef8946ffe3e6817096e751b03c9e050ae",
+    // The pinned value predates `schemaVersion` entering the hashed payload
+    // (matrix/schema.ts), so it is compared against the payload without that
+    // one key: the overlay path must still be byte-identical to pre-change.
+    const { meta: _meta, payloadHash: _hash, schemaVersion: _version, ...prePayload } = matrix;
+    expect(createHash("sha256").update(canonicalize(prePayload), "utf8").digest("hex")).toBe(
+      "4009de2a3c7bd993f74ea381a0b2ba1ef8946ffe3e6817096e751b03c9e050ae",
     );
   });
 });

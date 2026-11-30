@@ -15,6 +15,7 @@ import {
   classifyWorld,
 } from "./classify.ts";
 import { computePayloadHash } from "./hash.ts";
+import { MATRIX_SCHEMA_VERSION } from "./schema.ts";
 import type {
   BuildInput,
   CorePlugin,
@@ -211,6 +212,9 @@ export function buildMatrix(input: BuildInput): MatrixJson {
   const unresolvedDependencies = findUnresolvedDependencies(plugins, core);
 
   const payload = {
+    // Hashed like every other payload field: the format version is part of
+    // what the dataset IS, so a reader can trust it as much as the hash.
+    schemaVersion: MATRIX_SCHEMA_VERSION,
     ref: input.ref,
     resolvedAt: input.resolvedAt,
     resolvedRefs: input.resolvedRefs,
@@ -226,9 +230,13 @@ export function buildMatrix(input: BuildInput): MatrixJson {
     reconciliation,
   };
 
+  // `schemaVersion` leads the file so a reader (human or tool) sees the
+  // format before anything it might misread.
+  const { schemaVersion, ...rest } = payload;
   return {
+    schemaVersion,
     meta: { generatedAt: input.generatedAt, tool: input.tool },
     payloadHash: computePayloadHash(payload),
-    ...payload,
+    ...rest,
   };
 }

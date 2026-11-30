@@ -27,8 +27,8 @@ Constraint (CLAUDE.md): `wazuh/*` repositories stay read-only; every commit/PR g
 | ID | Specs | Route | Status | Commit / PR |
 |---|---|---|---|---|
 | T1 | S1 | inline | done | PR #86 (merged) |
-| T2 | S2 | inline | done | branch `feat/node-runtime` |
-| T3 | S3 | inline | pending | |
+| T2 | S2 | inline | done | PR #87 (merged) |
+| T3 | S3 | inline | done | branch `feat/dataset-schema` |
 | T4 | S4 | inline | pending | |
 | T5 | S5 | inline | pending | |
 | T6 | S6 | inline | pending | |
@@ -50,4 +50,7 @@ Route evidence: every task edits `src/cli.ts` and depends on the previous one, s
 - L7 T1: RDD assessed `high` (process_boundary in `src/cli.ts`); user chose "Omitir esta vez" — declined, candidate-scoped. PR #86 merged by auto-merge after CI passed.
 - L8 T2: `serve` rebuilt on `node:http` (`startServeServer` is now async; invalid JSON body → 400). New `src/indexer/node-transport.ts` maps `tls.rejectUnauthorized` onto `https.request`. `tsconfig.node.json` typechecks shipped code with Node types only (wired into `bun run typecheck`). `scripts/smoke.mjs` replaces the CI `--version` check: version, real MCP handshake + exit on stdin EOF, `serve` `/api/matrix`, all from an empty cwd.
 - L9 T2 evidence: RED — smoke against the T1 build: `wazuh-ctx serve: could not bind port 0 — Bun is not defined`. GREEN — `smoke: OK`. TLS probe under Node with a PowerShell-generated self-signed cert: verify on → `DEPTH_ZERO_SELF_SIGNED_CERT`; skip → 200; old global `fetch` + `tls` key → still rejected (flag ignored). `bun test` 543 pass · 4 skip · 1 fail (known openssl one). Typecheck (both configs) clean.
+- L10 T2: RDD `high` (process_boundary, shell_source ci.yml); user chose "Omitir esta vez" — declined. Risk item 5 (CI) verified by PR #87's own CI run (new Node smoke step green on ubuntu/Node 22). Merged.
+- L11 T3: `schemaVersion: 1` added at the top of `matrix.json`, inside the hashed payload. `src/matrix/schema.ts` holds the zod contract + `validateMatrixVersion`/`validateMatrixJson`; loader order parse → version → hash → shape; new refusals `malformed`, `schema-incompatible`. Committed `out/5.0.0` migrated by a pure re-seal (no re-fetch): diff = the new key + the hash line in MATRIX.md. Pinned hashes moved; proven by stripping `schemaVersion` → old values (`ad5645…`, `4009de…`) reproduce exactly.
+- L12 T3 evidence: RED 4 new dataset tests fail on base loader; GREEN `bun test` 551 pass · 4 skip · 1 fail (openssl). Typecheck clean. Node smoke OK on the migrated dataset.
 - Known environmental failure (all tasks): `src/cli.test.ts` › `crosscheck --indexer (crosscheck-live-indexer)` › `--format json with --indexer: stdout parses as JSON with no preprocessing, and nothing else` — `Executable not found in $PATH: "openssl"`.

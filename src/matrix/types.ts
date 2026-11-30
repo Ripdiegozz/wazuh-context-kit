@@ -357,6 +357,8 @@ export interface WcsModule {
 }
 
 export interface MatrixJson {
+  /** Format version of this file (`schema.ts`). Inside the hashed payload. */
+  schemaVersion: 1;
   /** Excluded from payloadHash and from MATRIX.md. The only non-deterministic block. */
   meta: { generatedAt: string; tool: string };
   payloadHash: string;

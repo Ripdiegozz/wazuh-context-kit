@@ -1,0 +1,11 @@
+{
+  // Typechecks the shipped code against Node's types only. `tsconfig.json`
+  // carries `"types": ["bun"]` for the test suite, which let `Bun.serve` and
+  // Bun's fetch `tls` option typecheck cleanly in code that runs on Node.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.test.ts"]
+}

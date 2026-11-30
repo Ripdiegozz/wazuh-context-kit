@@ -42,8 +42,8 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Smoke test dist/cli.js
-        run: |
-          version="$(node dist/cli.js --version)"
-          echo "reported version: ${version}"
-          test "${version}" = "0.1.0"
+      # --version, a real MCP handshake over stdio (with exit on stdin EOF),
+      # and serve answering /api/matrix -- each from an empty cwd, the way a
+      # consumer runs the installed tool (scripts/smoke.mjs).
+      - name: Smoke test dist/cli.js under Node
+        run: node scripts/smoke.mjs dist/cli.js

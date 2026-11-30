@@ -26,8 +26,8 @@ Constraint (CLAUDE.md): `wazuh/*` repositories stay read-only; every commit/PR g
 
 | ID | Specs | Route | Status | Commit / PR |
 |---|---|---|---|---|
-| T1 | S1 | inline | done | branch `feat/data-root` |
-| T2 | S2 | inline | pending | |
+| T1 | S1 | inline | done | PR #86 (merged) |
+| T2 | S2 | inline | done | branch `feat/node-runtime` |
 | T3 | S3 | inline | pending | |
 | T4 | S4 | inline | pending | |
 | T5 | S5 | inline | pending | |
@@ -47,4 +47,7 @@ Route evidence: every task edits `src/cli.ts` and depends on the previous one, s
 - L4 T1 decision: S1 rewritten from "default to package dir" to a precedence that keeps cwd-with-`sources.yml` first, because every build-time CLI test (and the maintainer's checkout) relies on cwd being the data root. Telemetry moved from `<cwd>/.cache` to `<data root>/.cache` so `mcp` never writes into a consumer's checkout; `serve` reads the same path.
 - L5 T1 found and fixed a real defect: the SDK `StdioServerTransport` never listens for stdin `end` (`node_modules/@modelcontextprotocol/server/dist/stdio.mjs:52-53`), so `wazuh-ctx mcp` never exited when its client disconnected. `runMcp` now closes the transport on stdin EOF. RED: probe killed after 5 s (exit 143); GREEN: exit 0.
 - L6 T1 evidence: `bun test` 535 pass · 4 skip · 1 fail — the fail is `crosscheck --indexer --format json`, which needs `openssl` (absent on this machine) and only runs when `.cache/` is warm; a test run that fell through to the package root warmed `.cache/` (read-only clones). Typecheck clean. `node dist/cli.js mcp` from an empty temp cwd: serves ref 5.0.0, exit 0 on stdin EOF, cwd left empty.
+- L7 T1: RDD assessed `high` (process_boundary in `src/cli.ts`); user chose "Omitir esta vez" — declined, candidate-scoped. PR #86 merged by auto-merge after CI passed.
+- L8 T2: `serve` rebuilt on `node:http` (`startServeServer` is now async; invalid JSON body → 400). New `src/indexer/node-transport.ts` maps `tls.rejectUnauthorized` onto `https.request`. `tsconfig.node.json` typechecks shipped code with Node types only (wired into `bun run typecheck`). `scripts/smoke.mjs` replaces the CI `--version` check: version, real MCP handshake + exit on stdin EOF, `serve` `/api/matrix`, all from an empty cwd.
+- L9 T2 evidence: RED — smoke against the T1 build: `wazuh-ctx serve: could not bind port 0 — Bun is not defined`. GREEN — `smoke: OK`. TLS probe under Node with a PowerShell-generated self-signed cert: verify on → `DEPTH_ZERO_SELF_SIGNED_CERT`; skip → 200; old global `fetch` + `tls` key → still rejected (flag ignored). `bun test` 543 pass · 4 skip · 1 fail (known openssl one). Typecheck (both configs) clean.
 - Known environmental failure (all tasks): `src/cli.test.ts` › `crosscheck --indexer (crosscheck-live-indexer)` › `--format json with --indexer: stdout parses as JSON with no preprocessing, and nothing else` — `Executable not found in $PATH: "openssl"`.

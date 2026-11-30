@@ -76,13 +76,17 @@ export class IndexerError extends Error {
  * The minimal shape the client needs from a fetch-like function, so a test
  * can inject a fake with no real network, TLS or timeout behaviour.
  *
- * Modelled on Bun/WHATWG `fetch`, narrowed to what `fetchClusterState` uses.
+ * Modelled on WHATWG `fetch`, narrowed to what `fetchClusterState` uses.
+ * The real implementation is `./node-transport.ts`.
  */
 export interface HttpRequestInit {
   readonly method: "GET";
   readonly headers: Readonly<Record<string, string>>;
   readonly signal?: AbortSignal;
-  /** Bun's per-request TLS override (design decision 5). Never process-global. */
+  /**
+   * Per-request TLS override (design decision 5). Never process-global.
+   * `node-transport.ts` maps it onto `https.request`'s `rejectUnauthorized`.
+   */
   readonly tls?: { readonly rejectUnauthorized: boolean };
 }
 

@@ -23,7 +23,8 @@ import { renderCrosscheckMarkdown } from "./crosscheck/render.ts";
 import { renderLiveComparisonJson, renderLiveComparisonText } from "./crosscheck/render-live.ts";
 import { fetchClusterState } from "./indexer/client.ts";
 import { IndexerError } from "./indexer/types.ts";
-import type { FetchLike, HttpResponseLike } from "./indexer/types.ts";
+import { createNodeTransport } from "./indexer/node-transport.ts";
+import type { FetchLike } from "./indexer/types.ts";
 import { loadDataset } from "./mcp/dataset.ts";
 import type { DocsFetchLike, DocsHttpResponseLike } from "./mcp/docs.ts";
 import { resolveRuntimeBackend } from "./mcp/runtime.ts";
@@ -448,11 +449,10 @@ async function runCrosscheck(values: Record<string, unknown>, roots: Roots): Pro
     const credentials = username !== undefined && password !== undefined ? { username, password } : undefined;
     const skipTlsVerify = values["indexer-skip-tls-verify"] === true;
 
-    // Bun's `fetch` already accepts the per-request `tls` override this
-    // client needs (design decision 5); this closure is the one place that
-    // touches the real network for the whole command.
-    const transport: FetchLike = (url, init) =>
-      fetch(url, init as RequestInit) as unknown as Promise<HttpResponseLike>;
+    // The one place that touches the real network for the whole command.
+    // node:https, not global fetch: Node's fetch ignores the per-request
+    // `tls` override, so --indexer-skip-tls-verify did nothing on Node.
+    const transport: FetchLike = createNodeTransport();
 
     try {
       const state = await fetchClusterState(transport, indexerUrl, credentials, { skipTlsVerify });
@@ -993,9 +993,9 @@ async function runServe(values: Record<string, unknown>, roots: Roots): Promise<
     return { code: 2 };
   }
 
-  let server: ReturnType<typeof startServeServer>;
+  let server: Awaited<ReturnType<typeof startServeServer>>;
   try {
-    server = startServeServer({
+    server = await startServeServer({
       outRoot,
       ref,
       root,
@@ -1015,8 +1015,7 @@ async function runServe(values: Record<string, unknown>, roots: Roots): Promise<
 
   await new Promise<void>((resolvePromise) => {
     const stop = (): void => {
-      server.stop();
-      resolvePromise();
+      void server.stop().then(resolvePromise);
     };
     process.once("SIGINT", stop);
     process.once("SIGTERM", stop);

@@ -21,7 +21,8 @@
     "cli": "bun run ./src/cli.ts",
     "build": "bun build ./src/cli.ts --target node --outdir dist",
     "test": "bun test",
-    "typecheck": "tsc --noEmit"
+    "smoke": "node scripts/smoke.mjs",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json"
   },
   "dependencies": {
     "@modelcontextprotocol/core": "2.0.0",

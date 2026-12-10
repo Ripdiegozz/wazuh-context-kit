@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "meta": {
-    "generatedAt": "2026-12-09T18:00:08.298Z",
+    "generatedAt": "2026-12-10T19:50:39.762Z",
     "tool": "wazuh-ctx@0.1.0"
   },
-  "payloadHash": "sha256:f997c5a4776953ce37c179b438df8891d915941c320818107c11a1d6787d3815",
+  "payloadHash": "sha256:ab15aa29255ba5e461c347e5889739910e855efa13cd75610c8b1c51d667550a",
   "ref": "5.0.0",
-  "resolvedAt": "2026-12-09T18:00:11.136Z",
+  "resolvedAt": "2026-12-10T19:50:42.577Z",
   "resolvedRefs": {
     "wazuh-dashboard": "9c375b9116ea014e87803906edd0850c2f1be5f1",
-    "wazuh-dashboard-plugins": "8b50ed2e5357a3ce6463b99f19b2ef3ce2014fd7",
+    "wazuh-dashboard-plugins": "e35dba6901626307ba70b801f037e1a5dbc37615",
     "wazuh-dashboard-alerting": "68f6bb10506fedc4276813daac7f81de9a699a0d",
     "wazuh-dashboard-notifications": "f469af98b836fbd1c1cd330b450fbc90b41a85a3",
     "wazuh-dashboard-reporting": "d8e91a9c336d3b147967e39d5af8fd0108310d20",
-    "wazuh-dashboard-security-analytics": "4906771ac50b05b6b330635dfb3d3310d0c1318e",
+    "wazuh-dashboard-security-analytics": "e8eb61c0bd0804f21009791d0661ba96b144acfa",
     "wazuh-security-dashboards-plugin": "d32872ea2f068140431e0cd959da029702521e34",
     "wazuh-indexer-plugins": "98fd9b1ac1d31267a6b63499d46f86f4a6fe848f",
     "wazuh-indexer-security-analytics": "1a6d067da5f618a13371cff1b36e46fe1085abeb"
@@ -148,7 +148,7 @@
         "kind": "derived",
         "manifestPath": "plugins/main/opensearch_dashboards.json",
         "packageJsonPath": "plugins/main/package.json",
-        "commit": "8b50ed2e5357a3ce6463b99f19b2ef3ce2014fd7"
+        "commit": "e35dba6901626307ba70b801f037e1a5dbc37615"
       },
       "assertions": {},
       "annotations": []
@@ -180,7 +180,7 @@
         "kind": "derived",
         "manifestPath": "plugins/wazuh-ai-assistant/opensearch_dashboards.json",
         "packageJsonPath": "plugins/wazuh-ai-assistant/package.json",
-        "commit": "8b50ed2e5357a3ce6463b99f19b2ef3ce2014fd7"
+        "commit": "e35dba6901626307ba70b801f037e1a5dbc37615"
       },
       "assertions": {},
       "annotations": []
@@ -212,7 +212,7 @@
         "kind": "derived",
         "manifestPath": "plugins/wazuh-check-updates/opensearch_dashboards.json",
         "packageJsonPath": "plugins/wazuh-check-updates/package.json",
-        "commit": "8b50ed2e5357a3ce6463b99f19b2ef3ce2014fd7"
+        "commit": "e35dba6901626307ba70b801f037e1a5dbc37615"
       },
       "assertions": {},
       "annotations": []
@@ -239,7 +239,7 @@
         "kind": "derived",
         "manifestPath": "plugins/wazuh-core/opensearch_dashboards.json",
         "packageJsonPath": "plugins/wazuh-core/package.json",
-        "commit": "8b50ed2e5357a3ce6463b99f19b2ef3ce2014fd7"
+        "commit": "e35dba6901626307ba70b801f037e1a5dbc37615"
       },
       "assertions": {
         "world": {
@@ -329,7 +329,7 @@
         "kind": "derived",
         "manifestPath": "opensearch_dashboards.json",
         "packageJsonPath": "package.json",
-        "commit": "4906771ac50b05b6b330635dfb3d3310d0c1318e"
+        "commit": "e8eb61c0bd0804f21009791d0661ba96b144acfa"
       },
       "assertions": {},
       "annotations": []

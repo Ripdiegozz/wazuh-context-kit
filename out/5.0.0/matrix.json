@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "meta": {
-    "generatedAt": "2026-12-10T19:50:39.762Z",
+    "generatedAt": "2026-12-11T21:01:19.294Z",
     "tool": "wazuh-ctx@0.1.0"
   },
-  "payloadHash": "sha256:ab15aa29255ba5e461c347e5889739910e855efa13cd75610c8b1c51d667550a",
+  "payloadHash": "sha256:b5398be91cce4c1ae33817ab5e1ad50194d5a75f993c9570cd6389328057b639",
   "ref": "5.0.0",
-  "resolvedAt": "2026-12-10T19:50:42.577Z",
+  "resolvedAt": "2026-12-11T21:01:22.330Z",
   "resolvedRefs": {
-    "wazuh-dashboard": "9c375b9116ea014e87803906edd0850c2f1be5f1",
-    "wazuh-dashboard-plugins": "e35dba6901626307ba70b801f037e1a5dbc37615",
+    "wazuh-dashboard": "4fb17778aa9a797f20e1245d5cc5567488544d2f",
+    "wazuh-dashboard-plugins": "52b8c7d554c523651eb5d5c2d6dffd09c1a3c8b9",
     "wazuh-dashboard-alerting": "68f6bb10506fedc4276813daac7f81de9a699a0d",
     "wazuh-dashboard-notifications": "f469af98b836fbd1c1cd330b450fbc90b41a85a3",
     "wazuh-dashboard-reporting": "d8e91a9c336d3b147967e39d5af8fd0108310d20",
-    "wazuh-dashboard-security-analytics": "e8eb61c0bd0804f21009791d0661ba96b144acfa",
-    "wazuh-security-dashboards-plugin": "d32872ea2f068140431e0cd959da029702521e34",
-    "wazuh-indexer-plugins": "98fd9b1ac1d31267a6b63499d46f86f4a6fe848f",
-    "wazuh-indexer-security-analytics": "1a6d067da5f618a13371cff1b36e46fe1085abeb"
+    "wazuh-dashboard-security-analytics": "aceebaedd0f3be28a1297b53857309465b8055a3",
+    "wazuh-security-dashboards-plugin": "22c695db0ad78a702cb2bca178186d42f644f6f1",
+    "wazuh-indexer-plugins": "80468da7966d4cd2620182b47f64949831408a4b",
+    "wazuh-indexer-security-analytics": "a2b1ee962386de764839ee5fa26d8723f24d7e41"
   },
   "plugins": [
     {
@@ -148,7 +148,7 @@
         "kind": "derived",
         "manifestPath": "plugins/main/opensearch_dashboards.json",
         "packageJsonPath": "plugins/main/package.json",
-        "commit": "e35dba6901626307ba70b801f037e1a5dbc37615"
+        "commit": "52b8c7d554c523651eb5d5c2d6dffd09c1a3c8b9"
       },
       "assertions": {},
       "annotations": []
@@ -180,7 +180,7 @@
         "kind": "derived",
         "manifestPath": "plugins/wazuh-ai-assistant/opensearch_dashboards.json",
         "packageJsonPath": "plugins/wazuh-ai-assistant/package.json",
-        "commit": "e35dba6901626307ba70b801f037e1a5dbc37615"
+        "commit": "52b8c7d554c523651eb5d5c2d6dffd09c1a3c8b9"
       },
       "assertions": {},
       "annotations": []
@@ -212,7 +212,7 @@
         "kind": "derived",
         "manifestPath": "plugins/wazuh-check-updates/opensearch_dashboards.json",
         "packageJsonPath": "plugins/wazuh-check-updates/package.json",
-        "commit": "e35dba6901626307ba70b801f037e1a5dbc37615"
+        "commit": "52b8c7d554c523651eb5d5c2d6dffd09c1a3c8b9"
       },
       "assertions": {},
       "annotations": []
@@ -239,7 +239,7 @@
         "kind": "derived",
         "manifestPath": "plugins/wazuh-core/opensearch_dashboards.json",
         "packageJsonPath": "plugins/wazuh-core/package.json",
-        "commit": "e35dba6901626307ba70b801f037e1a5dbc37615"
+        "commit": "52b8c7d554c523651eb5d5c2d6dffd09c1a3c8b9"
       },
       "assertions": {
         "world": {
@@ -329,7 +329,7 @@
         "kind": "derived",
         "manifestPath": "opensearch_dashboards.json",
         "packageJsonPath": "package.json",
-        "commit": "e8eb61c0bd0804f21009791d0661ba96b144acfa"
+        "commit": "aceebaedd0f3be28a1297b53857309465b8055a3"
       },
       "assertions": {},
       "annotations": []
@@ -365,7 +365,7 @@
         "kind": "derived",
         "manifestPath": "opensearch_dashboards.json",
         "packageJsonPath": "package.json",
-        "commit": "d32872ea2f068140431e0cd959da029702521e34"
+        "commit": "22c695db0ad78a702cb2bca178186d42f644f6f1"
       },
       "assertions": {},
       "annotations": []
@@ -386,7 +386,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/about/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -408,7 +408,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/advanced_settings/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -449,7 +449,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/agent_traces/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -464,7 +464,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/apm_oss/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -477,7 +477,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/application_config/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -490,7 +490,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/banner/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -505,7 +505,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/bfetch/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -520,7 +520,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/charts/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -542,7 +542,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/chat/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -567,7 +567,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/console/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -582,7 +582,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/content_management/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -597,7 +597,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/context_provider/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -612,7 +612,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/csp_handler/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -642,7 +642,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/dashboard/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -668,7 +668,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/data/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -690,7 +690,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/data_explorer/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -708,7 +708,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/data_importer/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -731,7 +731,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/dataset_management/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -746,7 +746,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/data_source/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -769,7 +769,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/data_source_management/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -791,7 +791,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/dev_tools/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -825,7 +825,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/discover/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -845,7 +845,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/embeddable/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -886,7 +886,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/explore/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -903,7 +903,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/expressions/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -920,7 +920,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/healthcheck/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -945,7 +945,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/home/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -969,7 +969,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/index_pattern_management/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -989,7 +989,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/input_control_vis/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1004,7 +1004,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/inspector/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1017,7 +1017,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/legacy_export/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1038,7 +1038,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/management/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1057,7 +1057,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/management_overview/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1073,7 +1073,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/maps_legacy/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1091,7 +1091,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/navigation/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1104,7 +1104,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/opensearch_dashboards_legacy/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1123,7 +1123,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/opensearch_dashboards_overview/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1138,7 +1138,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/opensearch_dashboards_react/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1153,7 +1153,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/opensearch_dashboards_usage_collection/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1166,7 +1166,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/opensearch_dashboards_utils/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1181,7 +1181,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/opensearch_ui_shared/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1203,7 +1203,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/query_enhancements/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1230,7 +1230,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/region_map/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1248,7 +1248,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/saved_objects/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1283,7 +1283,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/saved_objects_management/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1298,7 +1298,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/share/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1322,7 +1322,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/tile_map/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1338,7 +1338,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/ui_actions/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1353,7 +1353,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/url_forwarding/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1368,7 +1368,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/usage_collection/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1392,7 +1392,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/vis_augmenter/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1420,7 +1420,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/vis_builder/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1437,7 +1437,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/vis_default_editor/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1459,7 +1459,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/vis_type_markdown/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1480,7 +1480,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/vis_type_metric/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1503,7 +1503,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/vis_type_table/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1525,7 +1525,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/vis_type_tagcloud/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1548,7 +1548,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/vis_type_timeline/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1573,7 +1573,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/vis_type_timeseries/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1602,7 +1602,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/vis_type_vega/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1628,7 +1628,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/vis_type_vislib/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1645,7 +1645,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/vis_type_xy/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1674,7 +1674,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/visualizations/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1706,7 +1706,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/visualize/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         },
         {
@@ -1736,7 +1736,7 @@
             "kind": "derived",
             "manifestPath": "src/plugins/workspace/opensearch_dashboards.json",
             "packageJsonPath": null,
-            "commit": "9c375b9116ea014e87803906edd0850c2f1be5f1"
+            "commit": "4fb17778aa9a797f20e1245d5cc5567488544d2f"
           }
         }
       ]

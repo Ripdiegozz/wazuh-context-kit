@@ -8,10 +8,10 @@
 |---|---|---|---|---|---|---|
 | `alertingDashboards` | wazuh-dashboard-alerting | upstream-fork | osd | none | `osd-data`, `osd-data-source`, `os-plugin-bound` | `68f6bb10` |
 | `notificationsDashboards` | wazuh-dashboard-notifications | upstream-fork | osd | none | `osd-data`, `osd-data-source`, `os-plugin-bound` | `f469af98` |
-| `wazuh` | wazuh-dashboard-plugins | wazuh-native | wazuh | wazuh-core | `osd-data` | `52b8c7d5` |
-| `wazuhAiAssistant` | wazuh-dashboard-plugins | wazuh-native | wazuh | wazuh-core | — | `52b8c7d5` |
-| `wazuhCheckUpdates` | wazuh-dashboard-plugins | wazuh-native | wazuh | wazuh-core | `osd-data` | `52b8c7d5` |
-| `wazuhCore` | wazuh-dashboard-plugins | wazuh-native † | wazuh | none | — | `52b8c7d5` |
+| `wazuh` | wazuh-dashboard-plugins | wazuh-native | wazuh | wazuh-core | `osd-data` | `1ff035da` |
+| `wazuhAiAssistant` | wazuh-dashboard-plugins | wazuh-native | wazuh | wazuh-core | — | `1ff035da` |
+| `wazuhCheckUpdates` | wazuh-dashboard-plugins | wazuh-native | wazuh | wazuh-core | `osd-data` | `1ff035da` |
+| `wazuhCore` | wazuh-dashboard-plugins | wazuh-native † | wazuh | none | — | `1ff035da` |
 | `reportsDashboards` | wazuh-dashboard-reporting | upstream-fork | osd | none | `osd-data`, `osd-data-source` | `d8e91a9c` |
 | `securityAnalyticsDashboards` | wazuh-dashboard-security-analytics | upstream-fork | osd | none | `osd-data`, `osd-data-source`, `os-plugin-bound` | `aceebaed` |
 | `securityDashboards` | wazuh-security-dashboards-plugin | upstream-fork | osd | none | `osd-data-source`, `os-plugin-bound` | `22c695db` |
@@ -88,15 +88,15 @@
 ---
 
 - ref: `5.0.0`
-- payloadHash: `sha256:b5398be91cce4c1ae33817ab5e1ad50194d5a75f993c9570cd6389328057b639`
-- resolvedAt: `2026-12-11T21:01:22.330Z`
+- payloadHash: `sha256:06f784e793e7366867a5b5d25aea9f45f62b2754df09fac0aab9f7b036a4d545`
+- resolvedAt: `2026-12-14T21:06:35.720Z`
 - resolvedRefs:
   - `wazuh-dashboard` → `4fb17778aa9a797f20e1245d5cc5567488544d2f`
   - `wazuh-dashboard-alerting` → `68f6bb10506fedc4276813daac7f81de9a699a0d`
   - `wazuh-dashboard-notifications` → `f469af98b836fbd1c1cd330b450fbc90b41a85a3`
-  - `wazuh-dashboard-plugins` → `52b8c7d554c523651eb5d5c2d6dffd09c1a3c8b9`
+  - `wazuh-dashboard-plugins` → `1ff035da1aad10e621a8b020499b1f5982d9d1c9`
   - `wazuh-dashboard-reporting` → `d8e91a9c336d3b147967e39d5af8fd0108310d20`
   - `wazuh-dashboard-security-analytics` → `aceebaedd0f3be28a1297b53857309465b8055a3`
-  - `wazuh-indexer-plugins` → `80468da7966d4cd2620182b47f64949831408a4b`
-  - `wazuh-indexer-security-analytics` → `a2b1ee962386de764839ee5fa26d8723f24d7e41`
+  - `wazuh-indexer-plugins` → `2755d5634f1af10bfa465027d9895af95f123778`
+  - `wazuh-indexer-security-analytics` → `366e86b73472d0c7d13c7a508c9eb9c32d683f64`
   - `wazuh-security-dashboards-plugin` → `22c695db0ad78a702cb2bca178186d42f644f6f1`

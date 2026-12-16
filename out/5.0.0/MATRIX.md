@@ -88,8 +88,8 @@
 ---
 
 - ref: `5.0.0`
-- payloadHash: `sha256:3107263c88e3f18966889793c518c3daba73f6f494c360eb9587325f0aa43c22`
-- resolvedAt: `2026-12-16T00:29:55.739Z`
+- payloadHash: `sha256:d1811205ecb77391551a9ff5e38b490405880d73bb65c5781d2e02d95c1609b2`
+- resolvedAt: `2026-12-16T15:28:07.977Z`
 - resolvedRefs:
   - `wazuh-dashboard` → `cc3850688d8d0672c578e4a8cab30c2236c2a278`
   - `wazuh-dashboard-alerting` → `68f6bb10506fedc4276813daac7f81de9a699a0d`
@@ -97,6 +97,6 @@
   - `wazuh-dashboard-plugins` → `1ae9e6c1446a9b46bbd9fc8b511c0515c24de389`
   - `wazuh-dashboard-reporting` → `d8e91a9c336d3b147967e39d5af8fd0108310d20`
   - `wazuh-dashboard-security-analytics` → `aceebaedd0f3be28a1297b53857309465b8055a3`
-  - `wazuh-indexer-plugins` → `2755d5634f1af10bfa465027d9895af95f123778`
+  - `wazuh-indexer-plugins` → `0ef046c78c96216e83d611c1aaabd5f5aa82058f`
   - `wazuh-indexer-security-analytics` → `366e86b73472d0c7d13c7a508c9eb9c32d683f64`
   - `wazuh-security-dashboards-plugin` → `22c695db0ad78a702cb2bca178186d42f644f6f1`
